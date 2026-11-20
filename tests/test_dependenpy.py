@@ -23,9 +23,11 @@ from __future__ import annotations
 import importlib
 import io
 import json
+import re
 from typing import TYPE_CHECKING
 
 import pytest
+from colorama import Fore, Style
 
 from dependenpy import Matrix, Module, Package, Scan, main
 
@@ -170,6 +172,110 @@ def test_matrix_cast_copies_inputs() -> None:
 
     assert data.keys == ["source", "target"]
     assert data.data == [[0, 2], [0, 0]]
+
+
+@pytest.mark.parametrize("zero", ["0", "·", "", "none"])
+def test_matrix_color_scale(zero: str) -> None:
+    """Scale positive counts from cold to warm without changing matrix alignment."""
+    matrix = Matrix.cast(["a", "b", "c"], [[0, 1, 4], [7, 10, 0], [0, 0, 0]])
+    colored_output = io.StringIO()
+    plain_output = io.StringIO()
+
+    matrix.print(output=colored_output, color=True, zero=zero)
+    matrix.print(output=plain_output, color=False, zero=zero)
+    colored = colored_output.getvalue()
+    plain = plain_output.getvalue()
+
+    # ANSI sequences must not change padding, borders, or the chosen zero text.
+    assert re.sub(r"\x1b\[[0-9;]*m", "", colored) == plain
+    assert "\x1b[" not in plain
+    assert f"{Style.BRIGHT}" in colored
+
+    width = max(2, len(zero))
+    rows = [line.split("│")[2:-1] for line in colored.splitlines() if "│" in line][1:]
+
+    assert rows == [
+        [f"{zero:>{width}}", f"{Fore.CYAN}{1:>{width}}{Style.RESET_ALL}", f"{Fore.GREEN}{4:>{width}}{Style.RESET_ALL}"],
+        [
+            f"{Fore.YELLOW}{7:>{width}}{Style.RESET_ALL}",
+            f"{Fore.RED}{10:>{width}}{Style.RESET_ALL}",
+            f"{zero:>{width}}",
+        ],
+        [f"{zero:>{width}}"] * 3,
+    ]
+
+
+@pytest.mark.parametrize("counts", [[], [[0]], [[5]], [[5, 5], [5, 5]]])
+def test_matrix_color_scale_without_a_range(counts: list[list[int]]) -> None:
+    """Render empty, all-zero, and equal positive counts without dividing by zero."""
+    matrix = Matrix.cast([f"module{index}" for index in range(len(counts))], counts)
+    output = io.StringIO()
+
+    matrix.print(output=output, color=True)
+    text = output.getvalue()
+
+    if counts and counts[0][0] > 0:
+        assert text.count(f"{Fore.CYAN}5{Style.RESET_ALL}│") == len(counts) ** 2
+    else:
+        assert f"{Fore.CYAN}" not in text
+
+    assert f"{Fore.GREEN}" not in text
+    assert f"{Fore.YELLOW}" not in text
+    assert f"{Fore.RED}" not in text
+
+
+@pytest.mark.parametrize(
+    ("terminal", "no_color", "color", "expected"),
+    [
+        (True, None, None, True),
+        (False, None, None, False),
+        (True, "1", None, False),
+        (True, "", None, True),
+        (True, "0", None, False),
+        (False, "", None, False),
+        (False, None, True, True),
+        (True, "1", True, True),
+        (False, "1", True, True),
+        (True, None, False, False),
+        (True, "", False, False),
+    ],
+)
+def test_matrix_color_detection(
+    monkeypatch: pytest.MonkeyPatch,
+    terminal: bool,
+    no_color: str | None,
+    color: bool | None,
+    expected: bool,
+) -> None:
+    """Use the output terminal and NO_COLOR unless the caller chooses explicitly."""
+    matrix = Matrix.cast(["module"], [[1]])
+    output = io.StringIO()
+    monkeypatch.setattr(output, "isatty", lambda: terminal)
+    if no_color is None:
+        monkeypatch.delenv("NO_COLOR", raising=False)
+    else:
+        monkeypatch.setenv("NO_COLOR", no_color)
+
+    matrix.print(output=output, color=color)
+    text = output.getvalue()
+
+    assert (f"{Fore.CYAN}" in text) is expected
+    assert (f"{Style.BRIGHT}" in text) is expected
+    assert ("\x1b[" in text) is expected
+
+
+@pytest.mark.parametrize("output_format", ["json", "csv"])
+def test_matrix_color_does_not_change_structured_output(output_format: str) -> None:
+    """Keep color options out of CSV data and JSON serializer arguments."""
+    matrix = Matrix.cast(["module"], [[1]])
+    colored_output = io.StringIO()
+    plain_output = io.StringIO()
+
+    matrix.print(format=output_format, output=colored_output, color=True)
+    matrix.print(format=output_format, output=plain_output, color=False)
+
+    assert colored_output.getvalue() == plain_output.getvalue()
+    assert "\x1b[" not in colored_output.getvalue()
 
 
 def test_deprecated_structures_import() -> None:

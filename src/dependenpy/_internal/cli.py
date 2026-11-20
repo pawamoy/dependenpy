@@ -74,6 +74,12 @@ def get_parser() -> argparse.ArgumentParser:
         "must be either a valid path or a package in PYTHONPATH.",
     )
     parser.add_argument(
+        "--color",
+        choices=("auto", "always", "never"),
+        default="auto",
+        help="Color text matrices: auto detects terminals and respects NO_COLOR. Default: auto.",
+    )
+    parser.add_argument(
         "-d",
         "--depth",
         default=None,
@@ -217,7 +223,10 @@ def _run(opts: argparse.Namespace, scan: Scan) -> None:
         if opts.dependencies:
             scan.print(format=opts.format, output=output, indent=indent)
         elif opts.matrix:
-            scan.print_matrix(format=opts.format, output=output, depth=depth, indent=indent, zero=opts.zero)
+            color = {"auto": None, "always": True, "never": False}[opts.color]
+            scan.print_matrix(
+                format=opts.format, output=output, depth=depth, indent=indent, zero=opts.zero, color=color
+            )
         elif opts.treemap:
             scan.print_treemap(format=opts.format, output=output)
         elif opts.graph:
@@ -244,8 +253,8 @@ def main(args: list[str] | None = None) -> int:
     if scan.empty:
         return 1
 
-    # init colorama
-    init()
+    # Rendering controls ANSI output, including forced color in redirected streams.
+    init(strip=False)
 
     try:
         _run(opts, scan)

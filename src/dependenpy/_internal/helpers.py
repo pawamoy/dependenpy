@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from typing import IO, TYPE_CHECKING, Any
 
@@ -38,12 +39,21 @@ FORMAT = (CSV, JSON, TEXT)
 class PrintMixin:
     """Print mixin class."""
 
-    def print(self, format: str | None = TEXT, output: IO = sys.stdout, **kwargs: Any) -> None:  # noqa: A002
+    def print(
+        self,
+        format: str | None = TEXT,  # noqa: A002
+        output: IO = sys.stdout,
+        *,
+        color: bool | None = None,
+        **kwargs: Any,
+    ) -> None:
         """Print the object in a file or on standard output by default.
 
         Parameters:
             format: Output format (csv, json or text).
             output: Descriptor to an opened file (default to standard output).
+            color: Whether to style text matrices. By default, detect terminals
+                and disable styling when the `NO_COLOR` environment variable is nonempty.
             **kwargs: Additional arguments.
         """
         if format is None:
@@ -53,7 +63,9 @@ class PrintMixin:
             kwargs.pop("zero", "")
 
         if format == TEXT:
-            print(self._to_text(**kwargs), file=output)
+            if color is None:
+                color = not os.environ.get("NO_COLOR") and getattr(output, "isatty", lambda: False)()
+            print(self._to_text(color=color, **kwargs), file=output)
         elif format == CSV:
             print(self._to_csv(**kwargs), file=output)
         elif format == JSON:

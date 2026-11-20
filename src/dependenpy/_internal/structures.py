@@ -22,7 +22,7 @@ import copy
 import json
 from typing import TYPE_CHECKING, Any
 
-from colorama import Style
+from colorama import Fore, Style
 
 from dependenpy._internal.helpers import PrintMixin
 
@@ -137,13 +137,20 @@ class Matrix(PrintMixin):
         if not self.keys or not self.data:
             return ""
         zero = kwargs.pop("zero", "0")
+        color = kwargs.pop("color", True)
         max_key_length = max(len(key) for key in [*self.keys, "Module"])
         max_dep_length = max([len(str(col)) for line in self.data for col in line] + [len(zero)])
         key_col_length = len(str(len(self.keys)))
         key_line_length = max(key_col_length, 2)
         column_length = max(key_col_length, max_dep_length)
-        bold = Style.BRIGHT
-        reset = Style.RESET_ALL
+        bold = Style.BRIGHT if color else ""
+        reset = Style.RESET_ALL if color else ""
+        colors = (Fore.CYAN, Fore.GREEN, Fore.YELLOW, Fore.RED)
+        if color:
+            # Zero cells stay unstyled and do not affect the scale for positive counts.
+            values = [value for line in self.data for value in line if value > 0]
+            min_deps = min(values, default=0)
+            dep_range = max(max(values, default=0) - min_deps, 1)
 
         # first line left headers
         text = [f"\n {bold}{'Module':>{max_key_length}}{reset} │ {bold}{'Id':>{key_line_length}}{reset} │"]
@@ -161,7 +168,11 @@ class Matrix(PrintMixin):
         for index, key in enumerate(self.keys):
             text.append(f" {key:>{max_key_length}} │ {bold}{index:>{key_line_length}}{reset} │")
             for value in self.data[index]:
-                text.append(f"{value or zero:>{column_length}}│")  # noqa: PERF401
+                cell = f"{value or zero:>{column_length}}"
+                if color and value > 0:
+                    cell_color = colors[(value - min_deps) * (len(colors) - 1) // dep_range]
+                    cell = f"{cell_color}{cell}{reset}"
+                text.append(f"{cell}│")
             text.append("\n")
         text.append("\n")
 

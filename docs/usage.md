@@ -10,6 +10,27 @@ The `depth` argument controls whether the matrix lists individual modules or gro
 
 The `Scan` class stores the package tree and its dependencies. Its `as_matrix()` method returns `Matrix`, which contains the grid and its labels.
 
+### Matrix colors
+
+Text matrices use colors when the output is a terminal. Positive dependency counts use a scale from cyan through green and yellow to red. Cyan marks the smallest positive count, and red marks the largest. If all positive counts are equal, they use cyan. Zero cells keep the terminal's default color.
+
+Use `--color always` to force colors, or `--color never` to disable all styling, including bold headers:
+
+```bash
+dependenpy mypackage --color always
+dependenpy mypackage --color never
+```
+
+The default, `--color auto`, disables styling for pipes and files, including files selected with `--output`. A nonempty `NO_COLOR` environment variable also disables automatic styling. The `--color always` option overrides `NO_COLOR`.
+
+Colors apply only to text matrices. CSV and JSON output remain unchanged. The `--zero` option still controls the text for zero cells.
+
+In Python, pass `color=True` or `color=False` to `matrix.print()` or `scan.print_matrix()`. The default, `color=None`, detects terminals and respects `NO_COLOR`:
+
+```python
+scan.print_matrix(color=True, zero="·")
+```
+
 ## Importing classes
 
 You can directly import the following classes from `dependenpy`:
