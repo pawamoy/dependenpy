@@ -38,7 +38,7 @@ def test_main() -> None:
     """Basic CLI test."""
     with pytest.raises(SystemExit) as exit:  # noqa: PT012
         main([])
-        assert exit.code == 2  # ty:ignore[unresolved-attribute]
+        assert exit.code == 2  # ty:ignore[missing-attribute]
 
 
 def test_show_help(capsys: pytest.CaptureFixture) -> None:
@@ -108,7 +108,7 @@ def test_matrix_colors_in_output_file(tmp_path: Path, color: str) -> None:
     output_path = tmp_path / "matrix.txt"
 
     result = main(["internal", "--color", color, "--output", str(output_path)])
-    text = output_path.read_text()
+    text = output_path.read_text(encoding="utf8")
 
     assert result == 0
     assert (f"{Fore.CYAN}" in text) is (color == "always")

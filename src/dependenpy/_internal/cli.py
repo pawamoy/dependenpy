@@ -41,7 +41,7 @@ from dependenpy._internal.helpers import CSV, FORMAT, JSON, guess_depth
 from dependenpy._internal.scan import Scan
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
+    from collections.abc import Generator, Sequence
 
 
 class _DebugInfo(argparse.Action):
@@ -181,9 +181,9 @@ def get_parser() -> argparse.ArgumentParser:
 
 
 @contextmanager
-def _open_if_str(output: str | TextIO) -> Iterator[TextIO]:
+def _open_if_str(output: str | TextIO) -> Generator[TextIO]:
     if isinstance(output, str):
-        with open(output, "w") as fd:  # noqa: PTH123
+        with open(output, "w", encoding="utf8") as fd:  # noqa: PTH123
             yield fd
     else:
         yield output

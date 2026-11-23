@@ -379,7 +379,7 @@ class Module(LeafNode, NodeMixin, PrintMixin):
             "dependencies": [
                 {
                     # 'source': d.source.absolute_name(),  # redundant
-                    "target": dep.target if dep.external else dep.target.absolute_name(),  # ty:ignore[unresolved-attribute]
+                    "target": dep.target if dep.external else dep.target.absolute_name(),  # ty:ignore[missing-union-attribute]
                     "lineno": dep.lineno,
                     "what": dep.what,
                     "external": dep.external,
@@ -406,7 +406,7 @@ class Module(LeafNode, NodeMixin, PrintMixin):
         text = ["module,path,target,lineno,what,external\n" if header else ""]
         name = self.absolute_name()
         for dep in self.dependencies:
-            target = dep.target if dep.external else dep.target.absolute_name()  # ty:ignore[unresolved-attribute]
+            target = dep.target if dep.external else dep.target.absolute_name()  # ty:ignore[missing-union-attribute]
             text.append(f"{name},{self.path},{target},{dep.lineno},{dep.what or ''},{dep.external}\n")
         return "".join(text)
 
@@ -510,7 +510,7 @@ class Dependency:
 
     def __str__(self):
         what = f"{self.what or ''} from "
-        target = self.target if self.external else self.target.absolute_name()  # ty:ignore[unresolved-attribute]
+        target = self.target if self.external else self.target.absolute_name()  # ty:ignore[missing-union-attribute]
         return f"{self.source.name} imports {what}{target} (line {self.lineno})"
 
     @property

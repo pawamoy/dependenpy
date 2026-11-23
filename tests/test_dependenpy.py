@@ -83,7 +83,7 @@ def test_inner_imports() -> None:
     scan = Scan("internal")
     module_i = scan["internal.subpackage_a.subpackage_1.module_i"]
 
-    assert len(module_i.dependencies) == 4  # ty:ignore[unresolved-attribute]
+    assert len(module_i.dependencies) == 4  # ty:ignore[missing-union-attribute]
     assert module_i.cardinal(to=scan["internal"]) == 3
 
 

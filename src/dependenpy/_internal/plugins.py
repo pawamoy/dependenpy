@@ -22,7 +22,7 @@ from dependenpy._internal.helpers import guess_depth
 from dependenpy._internal.scan import Scan
 
 try:
-    import archan  # ty:ignore[unresolved-import]
+    import archan  # ty:ignore[import-not-found]
 except ImportError:
 
     class InternalDependencies:

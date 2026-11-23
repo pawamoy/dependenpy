@@ -53,7 +53,7 @@ class Matrix(PrintMixin):
             if node.ismodule:
                 modules.append(node)  # ty:ignore[invalid-argument-type]
             elif node.ispackage or node.is_scan:
-                modules.extend(node.submodules)  # ty:ignore[unresolved-attribute]
+                modules.extend(node.submodules)  # ty:ignore[missing-union-attribute]
 
         if depth < 1:
             keys = modules
@@ -64,36 +64,36 @@ class Matrix(PrintMixin):
                     keys.append(module)
                     continue
                 package = module.package
-                while package.depth > depth and package.package and package not in nodes:  # ty:ignore[unresolved-attribute]
-                    package = package.package  # ty:ignore[unresolved-attribute]
+                while package.depth > depth and package.package and package not in nodes:  # ty:ignore[missing-union-attribute]
+                    package = package.package  # ty:ignore[missing-union-attribute]
                 if package not in keys:
                     keys.append(package)
 
         size = len(keys)
         data = [[0] * size for _ in range(size)]
-        keys = sorted(keys, key=lambda key: key.absolute_name())  # ty:ignore[unresolved-attribute]
+        keys = sorted(keys, key=lambda key: key.absolute_name())  # ty:ignore[missing-union-attribute]
 
         if depth < 1:
             for index, key in enumerate(keys):
                 key.index = index  # ty:ignore[invalid-assignment]
             for index, key in enumerate(keys):
-                for dep in key.dependencies:  # ty:ignore[unresolved-attribute]
+                for dep in key.dependencies:  # ty:ignore[missing-union-attribute]
                     if dep.external:
                         continue
-                    if dep.target.ismodule and dep.target in keys:  # ty:ignore[unresolved-attribute]
-                        data[index][dep.target.index] += 1  # ty:ignore[unresolved-attribute]
-                    elif dep.target.ispackage:  # ty:ignore[unresolved-attribute]
-                        init = dep.target.get("__init__")  # ty:ignore[unresolved-attribute]
+                    if dep.target.ismodule and dep.target in keys:  # ty:ignore[missing-union-attribute]
+                        data[index][dep.target.index] += 1  # ty:ignore[missing-attribute]
+                    elif dep.target.ispackage:  # ty:ignore[missing-union-attribute]
+                        init = dep.target.get("__init__")  # ty:ignore[missing-union-attribute]
                         if init is not None and init in keys:
-                            data[index][init.index] += 1  # ty:ignore[unresolved-attribute]
+                            data[index][init.index] += 1  # ty:ignore[missing-attribute]
         else:
             for row, row_key in enumerate(keys):
                 for col, col_key in enumerate(keys):
-                    data[row][col] = row_key.cardinal(to=col_key)  # ty:ignore[invalid-argument-type,unresolved-attribute]
+                    data[row][col] = row_key.cardinal(to=col_key)  # ty:ignore[invalid-argument-type,missing-union-attribute]
 
         self.size = size
         """The size of the matrix."""
-        self.keys = [key.absolute_name() for key in keys]  # ty:ignore[unresolved-attribute]
+        self.keys = [key.absolute_name() for key in keys]  # ty:ignore[missing-union-attribute]
         """The keys of the matrix."""
         self.data = data
         """The data of the matrix."""
@@ -296,7 +296,7 @@ class Edge:
         self.go_in(vertex_in)
 
     def __str__(self):
-        return f"{self.vertex_out.name} --{self.weight}--> {self.vertex_in.name}"  # ty:ignore[unresolved-attribute]
+        return f"{self.vertex_out.name} --{self.weight}--> {self.vertex_in.name}"  # ty:ignore[missing-union-attribute]
 
     def go_from(self, vertex: Vertex) -> None:
         """Tell the edge to go out from this vertex.
@@ -357,7 +357,7 @@ class Graph(PrintMixin):
         header = kwargs.pop("header", True)
         text = ["vertex_out,edge_weight,vertex_in\n" if header else ""]
         for edge in self.edges:
-            text.append(f"{edge.vertex_out.name},{edge.weight},{edge.vertex_in.name}\n")  # ty:ignore[unresolved-attribute]  # noqa: PERF401
+            text.append(f"{edge.vertex_out.name},{edge.weight},{edge.vertex_in.name}\n")  # ty:ignore[missing-union-attribute]  # noqa: PERF401
         for vertex in self.vertices:
             if not (vertex.edges_out or vertex.edges_in):
                 text.append("{vertex.name},,\n")  # noqa: PERF401
@@ -368,7 +368,7 @@ class Graph(PrintMixin):
             {
                 "vertices": [vertex.name for vertex in self.vertices],
                 "edges": [
-                    {"out": edge.vertex_out.name, "weight": edge.weight, "in": edge.vertex_in.name}  # ty:ignore[unresolved-attribute]
+                    {"out": edge.vertex_out.name, "weight": edge.weight, "in": edge.vertex_in.name}  # ty:ignore[missing-union-attribute]
                     for edge in self.edges
                 ],
             },
