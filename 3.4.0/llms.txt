@@ -1,0 +1,11 @@
+# Dependenpy
+
+> Show the inter-dependencies between modules of Python packages.
+
+## Usage
+
+- [Overview](<https://pawamoy.github.io/dependenpy/3.4.0/index.md>)
+
+## API
+
+- [API reference](<https://pawamoy.github.io/dependenpy/3.4.0/reference/api/index.md>)
