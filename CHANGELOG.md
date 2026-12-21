@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## [3.4.0](https://github.com/pawamoy/dependenpy/releases/tag/3.4.0) - 2026-12-21
+
+<small>[Compare with 3.3.4](https://github.com/pawamoy/dependenpy/compare/3.3.4...3.4.0)</small>
+
+### Features
+
+- Print matrix with colored cells ([1c3ab72](https://github.com/pawamoy/dependenpy/commit/1c3ab7262def2395201f6a898fa6810db99c99b4) by Timothée Mazzucotelli). [Issue-45](https://github.com/pawamoy/dependenpy/issues/45)
+
+### Code Refactoring
+
+- Rename "DSM" to "scan" in the code base and docs ([62955bc](https://github.com/pawamoy/dependenpy/commit/62955bcccff7b833d0a7aee7b69cab2068ab36e0) by Timothée Mazzucotelli).
+
 ## [3.3.4](https://github.com/pawamoy/dependenpy/releases/tag/3.3.4) - 2026-10-06
 
 <small>[Compare with 3.3.3](https://github.com/pawamoy/dependenpy/compare/3.3.3...3.3.4)</small>
